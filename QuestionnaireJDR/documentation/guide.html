@@ -276,7 +276,7 @@
   <p>Sous le résumé, l’application compare le fichier à la configuration (les questions et réponses qu’elle connaît). Quand tout correspond, un message vert « Tout est en ordre » s’affiche. Avec le fichier d’exemple, il n’y a qu’une simple information, parce qu’un répondant a laissé une question vide :</p>
   <figure><img src="images/04-donnees-verification-ok.png" alt="Encadré Vérification du fichier avec une seule information : 1 répondant(s) ont au moins une question sans réponse (comptée 0 point)"></figure>
   <p>Quand quelque chose ne correspond pas, des avertissements orange apparaissent. Voici ce qu’ils veulent dire et ce qu’il faut faire.</p>
-  <figure><img src="images/05-donnees-avertissements.png" alt="Trois avertissements : colonne « Pseudo » reconnue comme un nom de joueur (avec le bouton Utiliser comme colonne identifiant), colonne non reconnue « Quel est votre jeu préféré ? », réponse non reconnue à la question 1 ; et une information sur les répondants ayant une question sans réponse"><figcaption>Exemple d’avertissements avec un fichier qui contient une colonne « Pseudo », une colonne inconnue et une réponse inconnue.</figcaption></figure>
+  <figure><img src="images/05-donnees-avertissements.png" alt="Quatre avertissements : colonne d’identifiant configurée introuvable, colonne « Pseudo » reconnue comme un nom de joueur (avec le bouton Utiliser comme colonne identifiant), colonne non reconnue « Quel est votre jeu préféré ? », réponse non reconnue à la question 1 ; et une information sur les répondants ayant une question sans réponse"><figcaption>Exemple d’avertissements avec un fichier qui contient une colonne « Pseudo » (au lieu de la question du pseudo prévue dans la configuration), une colonne inconnue et une réponse inconnue.</figcaption></figure>
 
   <table class="t">
     <tr><th style="width:36%">Message</th><th>Signification et quoi faire</th></tr>
@@ -297,7 +297,7 @@
     <tr><td><b>N répondant(s) ont au moins une question sans réponse</b> (information)</td>
       <td>Simple information : une question laissée vide, ou non reconnue, vaut 0 point. Le rapport de ces joueurs le mentionne.</td></tr>
   </table>
-  <div class="box tip"><b class="t">Bon à savoir</b><p>La comparaison des textes est tolérante : majuscules, espaces, accents, apostrophes droites ou courbes, points de suspension et ponctuation finale ne comptent pas. Seul un vrai changement de mots empêche la reconnaissance.</p></div>
+  <div class="box tip"><b class="t">Bon à savoir</b><p>La comparaison des textes est tolérante : majuscules, espaces, accents, apostrophes droites ou courbes, points de suspension, ponctuation finale et numéro devant la question (« 12. », « 12) »…) ne comptent pas. Seul un vrai changement de mots empêche la reconnaissance.</p></div>
   <p class="back"><a href="#haut">↑ Sommaire</a></p>
 </section>
 
@@ -725,6 +725,7 @@
   <details class="faq" id="faq-pseudo" open>
     <summary>Les joueurs s’appellent « Répondant 1 », « Répondant 3 »… Comment avoir leurs noms ?</summary>
     <div class="a">
+      <div class="box tip"><b class="t">Déjà fait pour votre formulaire</b><p>La configuration livrée avec l’application utilise déjà la question « Quel est votre pseudo ? (Que je puisse vous envoyer votre résultat). » comme nom des joueurs. Si vous aviez ajouté cette question dans <span class="ui">Questions et poids</span>, supprimez-la : elle n’a pas besoin de réponses ni de points. Le plus simple : <span class="tab">Configuration</span> → <span class="ui">Réinitialiser à la configuration par défaut</span>.</p></div>
       <p>Google Forms n’enregistre pas de nom par défaut. Deux étapes :</p>
       <ol class="steps">
         <li>Dans Google Forms, ajoutez au formulaire une question de type <b>Réponse courte</b> intitulée par exemple <b>Pseudo</b> (ou utilisez la collecte des adresses e-mail dans les paramètres du formulaire : la colonne s’appelle alors « Adresse e-mail »).</li>

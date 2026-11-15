@@ -37,6 +37,9 @@ mkdirSync(DEV_SHOTS, { recursive: true });
 // ---------------------------------------------------------------------------
 function demoCsv() {
   const table = core.parseTable(readFileSync(join(APP, 'exemples', 'reponses_exemple.csv'), 'utf8'));
+  // drop the example's own pseudo column (the form's question) so the demo shows a plain "Pseudo" column instead
+  const own = table.headers.findIndex((h, i) => i > 0 && core.looksLikeIdentifier(h, [], () => -1));
+  if (own > 0) { table.headers.splice(own, 1); table.rows.forEach((r) => r.splice(own, 1)); }
   const pseudos = ['Grimgor', 'Nagash', 'Aelys', 'Bran', 'Catalina', 'Dorn', 'Eloi', 'Ferrin'];
   const headers = [table.headers[0], 'Pseudo', ...table.headers.slice(1), 'Quel est votre jeu préféré ?'];
   const games = ['Warhammer 40k', 'Bolt Action', 'Warhammer 40k', 'Age of Sigmar', 'Bolt Action', 'Warhammer 40k', 'Kings of War', 'Age of Sigmar'];

@@ -70,6 +70,16 @@
     return s.trim();
   }
 
+  /**
+   * Removes a leading question number such as "12. ", "12) ", "Q12 - " or
+   * "Question 12 :" (Google Forms creators often number their questions).
+   */
+  var NUMBERING = /^\s*(?:q(?:uestion)?\s*)?\d{1,3}\s*[.)°:\-–—]\s*/i;
+  function stripNumbering(text) {
+    if (text === null || text === undefined) return '';
+    return String(text).replace(NUMBERING, '');
+  }
+
   /** Looser key: no accents, no punctuation at all. Used as a fallback. */
   function looseKey(text) {
     var s = normalize(text);
@@ -82,10 +92,12 @@
    * Builds a matcher over a list of candidate texts.
    * match(text) returns the index of the matching candidate or -1.
    */
-  function makeMatcher(texts) {
+  function makeMatcher(texts, opts) {
+    var stripNum = !!(opts && opts.stripNumbering);
     var exact = {};
     var loose = {};
     texts.forEach(function (t, i) {
+      if (stripNum) t = stripNumbering(t);
       var n = normalize(t);
       if (!(n in exact)) exact[n] = i;
       var l = looseKey(t);
@@ -96,6 +108,7 @@
       }
     });
     return function (text) {
+      if (stripNum) text = stripNumbering(text);
       var n = normalize(text);
       if (n in exact) return exact[n];
       var l = looseKey(text);
@@ -307,6 +320,8 @@
   // ---------------------------------------------------------------------------
 
   // Compared with looseKey (lowercase, no accents, spaces and punctuation removed).
+  // headers that merely mention a name, e.g. "Quel est votre pseudo ?"
+  var IDENTIFIER_WORDS = /pseudo|adresseemail|adressemail|adressemel|courriel|votrenom|votreprenom/;
   var IDENTIFIER_HEADERS = /^(pseudo|pseudonyme|nom|prenom|nomprenom|prenomnom|nometprenom|nomcomplet|email|mail|adresseemail|adressemail|adresseelectronique|courriel|name|username|firstname|lastname|fullname|emailaddress|identifiant)$/;
 
   /**
@@ -316,7 +331,7 @@
    */
   function looksLikeIdentifier(header, values, answerMatch) {
     var key = looseKey(header);
-    if (IDENTIFIER_HEADERS.test(key)) return true;
+    if (IDENTIFIER_HEADERS.test(key) || IDENTIFIER_WORDS.test(key)) return true;
     var filled = [];
     values.forEach(function (v) { var t = String(v === undefined || v === null ? '' : v).trim(); if (t) filled.push(t); });
     if (filled.length < 5) return false;
@@ -346,8 +361,8 @@
     var headers = table.headers || [];
     var warnings = [];
     var tsNorm = normalize(config.colonne_horodatage || '');
-    var idNorm = normalize(config.colonne_identifiant || '');
-    var qMatch = makeMatcher(config.questions.map(function (q) { return q.texte; }));
+    var idNorm = normalize(stripNumbering(config.colonne_identifiant || ''));
+    var qMatch = makeMatcher(config.questions.map(function (q) { return q.texte; }), { stripNumbering: true });
     var columns = { timestamp: -1, identifier: -1, questions: {} };
     var unmatchedColumns = [];
     var duplicateColumns = [];
@@ -355,8 +370,10 @@
     headers.forEach(function (h, col) {
       var n = normalize(h);
       if (tsNorm && n === tsNorm && columns.timestamp === -1) { columns.timestamp = col; return; }
-      if (idNorm && n === idNorm && columns.identifier === -1) { columns.identifier = col; return; }
+      if (idNorm && normalize(stripNumbering(h)) === idNorm && columns.identifier === -1) { columns.identifier = col; return; }
       var qi = qMatch(h);
+      // a "question" without answers that asks for a pseudo is really the identifier column
+      if (qi >= 0 && !(config.questions[qi].reponses || []).length && looksLikeIdentifier(h, [], function () { return -1; })) qi = -1;
       if (qi >= 0) {
         var qid = config.questions[qi].id;
         if (qid in columns.questions) duplicateColumns.push(h);
@@ -766,7 +783,9 @@
       else if (q.id in seenQid) add('erreur', 'questions', label + ' : identifiant « ' + q.id + ' » utilisé deux fois.', q.id);
       seenQid[q.id] = true;
       var reps = q.reponses || [];
-      if (reps.length < 2) add('attention', 'questions', label + ' : moins de deux réponses.', q.id);
+      if (reps.length === 0 && looksLikeIdentifier(q.texte, [], function () { return -1; })) {
+        add('attention', 'questions', label + ' : aucune réponse. Si c’est la question du nom ou du pseudo du joueur, supprimez-la des questions et indiquez son texte dans Général › « Colonne contenant le nom ou le pseudo du joueur ».', q.id);
+      } else if (reps.length < 2) add('attention', 'questions', label + ' : moins de deux réponses.', q.id);
       var seenR = {};
       reps.forEach(function (r, j) {
         var rl = label + ', réponse ' + (j + 1);
@@ -929,6 +948,7 @@
     normalize: normalize,
     looseKey: looseKey,
     makeMatcher: makeMatcher,
+    stripNumbering: stripNumbering,
     decodeBytes: decodeBytes,
     detectDelimiter: detectDelimiter,
     parseCSV: parseCSV,

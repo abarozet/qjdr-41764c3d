@@ -78,7 +78,7 @@ test('service worker : installation, puis application utilisable hors connexion'
   await expect(page.getByTestId('config-banner')).toHaveAttribute('data-state', 'defaut');
   await loadExample(page);
   await page.locator('.tab[data-tab=individuels]').click();
-  await expect(page.frameLocator('[data-testid=frame-individuel]').locator('.r-name')).toHaveText('Répondant 1');
+  await expect(page.frameLocator('[data-testid=frame-individuel]').locator('.r-name')).toHaveText('Thorgal');
   await page.locator('.tab[data-tab=global]').click();
   await expect(page.frameLocator('[data-testid=frame-global]').locator('table.sortable tbody tr')).toHaveCount(30);
   // the user guide (and its images) offline, at its own URL
@@ -161,7 +161,7 @@ test('parcours tablette : exemple, rapports, configuration, sans défilement hor
   // Rapports individuels
   await page.locator('.tab[data-tab=individuels]').click();
   const fi = page.frameLocator('[data-testid=frame-individuel]');
-  await expect(fi.locator('.r-name')).toHaveText('Répondant 1');
+  await expect(fi.locator('.r-name')).toHaveText('Thorgal');
   const narrow = await page.evaluate(() => window.matchMedia('(max-width: 960px)').matches);
   if (narrow) {
     // the list is folded: open it, pick a player, it folds back
@@ -171,10 +171,10 @@ test('parcours tablette : exemple, rapports, configuration, sans défilement hor
     await shot(page, testInfo, '03b-liste-ouverte');
   }
   await page.getByTestId('liste-repondants').locator('button').nth(2).click();
-  await expect(fi.locator('.r-name')).toHaveText('Répondant 3');
+  await expect(fi.locator('.r-name')).toHaveText('Dame Ysolde');
   if (narrow) await expect(page.getByTestId('liste-repondants')).toBeHidden();
   await page.locator('button[aria-label="Répondant suivant"]').click();
-  await expect(fi.locator('.r-name')).toHaveText('Répondant 4');
+  await expect(fi.locator('.r-name')).toHaveText('Krom');
   await page.waitForTimeout(300);
   await shot(page, testInfo, '03-individuel');
   await expectNoHorizontalOverflow(page, 'rapport individuel');
@@ -232,19 +232,19 @@ test('rapports exportés lisibles sur téléphone, partage et impression', async
   await page.goto('./');
   await loadExample(page);
   await page.locator('.tab[data-tab=individuels]').click();
-  await expect(page.frameLocator('[data-testid=frame-individuel]').locator('.r-name')).toHaveText('Répondant 1');
+  await expect(page.frameLocator('[data-testid=frame-individuel]').locator('.r-name')).toHaveText('Thorgal');
 
   // « Partager… » sends the report file to the share sheet
   await page.getByTestId('btn-partager-un').click();
   await expect.poll(() => page.evaluate(() => window.__shared.length)).toBe(1);
   const shared = await page.evaluate(() => window.__shared[0]);
-  expect(shared[0].name).toBe('Rapport - Répondant 1.html');
+  expect(shared[0].name).toBe('Rapport - Thorgal.html');
   expect(shared[0].type).toBe('text/html');
   expect(shared[0].size).toBeGreaterThan(5000);
 
   // « Imprimer / PDF » opens the report in a new tab that prints itself
   const [popup] = await Promise.all([context.waitForEvent('page'), page.getByTestId('btn-imprimer-un').click()]);
-  await expect(popup.locator('.r-name')).toHaveText('Répondant 1');
+  await expect(popup.locator('.r-name')).toHaveText('Thorgal');
   await expect.poll(() => popup.evaluate(() => window.__printed || 0), { timeout: 5000 }).toBeGreaterThan(0);
   await popup.close();
 

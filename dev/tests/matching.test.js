@@ -75,3 +75,34 @@ test('file names are safe and unique', () => {
   assert.equal(names[1], 'Rapport - Jean Luc le Grand (2).html');
   assert.ok(!/[\\/:*?"<>|]/.test(names.join('')));
 });
+
+test('numbered question headers ("1. ", "2) ", "Q3 - ") still match the configured questions', () => {
+  assert.equal(core.stripNumbering('12. Pour vous le but du jeu'), 'Pour vous le but du jeu');
+  assert.equal(core.stripNumbering('1 chance sur 6'), '1 chance sur 6'); // a number that is part of the text stays
+  const cfg = miniConfig();
+  const table = {
+    headers: ['Horodateur', '1. Question l’une ?', '2) Question « deux »', 'Q3 - Troisième'],
+    rows: [['2026/11/01 10:00:00 UTC+1', 'Réponse un', 'Oui', 'X']]
+  };
+  const r = core.matchTable(cfg, table);
+  assert.deepEqual(r.unmatchedColumns, []);
+  assert.deepEqual(r.missingQuestions, []);
+  assert.deepEqual(r.respondents[0].answers, { q1: 0, q2: 0, q3: 0 });
+});
+
+test('a pseudo question added as a question without answers is offered as the identifier column', () => {
+  const cfg = miniConfig();
+  const pseudo = 'Quel est votre pseudo ? (Que je puisse vous envoyer votre résultat).';
+  cfg.questions.unshift({ id: 'q33', texte: pseudo, reponses: [] });
+  const v = core.validateConfig(cfg).map((x) => x.message).join('\n');
+  assert.match(v, /question du nom ou du pseudo/);
+  const table = { headers: ['Horodateur', pseudo, 'Question l’une ?'], rows: [['2026/11/01 10:00:00 UTC+1', 'Thorgal', 'Réponse un']] };
+  const r = core.matchTable(cfg, table);
+  assert.deepEqual(r.identifierColumns, [pseudo]);
+  // once set as identifier column, the pseudo becomes the player's name
+  cfg.questions.shift();
+  cfg.colonne_identifiant = pseudo;
+  const r2 = core.matchTable(cfg, table);
+  assert.equal(r2.respondents[0].name, 'Thorgal');
+  assert.equal(r2.warnings.filter((w) => w.kind === 'identifiant').length, 0);
+});

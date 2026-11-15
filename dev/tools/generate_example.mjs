@@ -46,6 +46,14 @@ function pickArchetype() {
 const q = (s) => '"' + String(s).replace(/"/g, '""') + '"';
 const pad = (x) => String(x).padStart(2, '0');
 
+// Fictional pseudos, used when the configuration names an identifier column
+// (the real form asks for the pseudo first, right after the timestamp).
+const PSEUDOS = ['Thorgal', 'Bob le Nain', 'Dame Ysolde', 'Krom', 'Lapin Funeste', 'Gédéon', 'La Brute',
+  'Méliandre', 'Sergent Patate', 'Oswald', 'Nyx', 'Capitaine Brioche', 'Aldric', 'Zorglub', 'Fenrir',
+  'Mamie Tactique', 'Erwan', 'Le Baron', 'Pixie', 'Grungni', 'Sélène', 'Tonton Dé6', 'Morgane', 'Hugo',
+  'Vlad', 'Petit Gobelin', 'Isaure', 'Rataxès', 'Corbeau', 'Gandoulf'];
+const withId = !!config.colonne_identifiant;
+
 const rows = [];
 let t = Date.UTC(2026, 10, 1, 18, 0, 0); // 1 Nov 2026
 for (let k = 0; k < N; k++) {
@@ -57,6 +65,7 @@ for (let k = 0; k < N; k++) {
   const d = new Date(t);
   const stamp = `${d.getUTCFullYear()}/${pad(d.getUTCMonth() + 1)}/${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())} UTC+1`;
   const cells = [stamp];
+  if (withId) cells.push(k === 7 ? '' : PSEUDOS[k % PSEUDOS.length]); // one player left it empty
   for (const question of config.questions) {
     if (rand() < 0.004) { cells.push(''); continue; } // rare skipped question
     let best = null, bestU = -Infinity;
@@ -71,7 +80,10 @@ for (let k = 0; k < N; k++) {
   rows.push(cells);
 }
 
-const header = [config.colonne_horodatage || 'Horodateur', ...config.questions.map((x) => x.texte)];
+// Question headers are numbered ("1. …") like in the real Google Form.
+const header = [config.colonne_horodatage || 'Horodateur',
+  ...(withId ? [config.colonne_identifiant] : []),
+  ...config.questions.map((x, i) => `${i + 1}. ${x.texte}`)];
 const csv = [header, ...rows].map((r) => r.map(q).join(',')).join('\n') + '\n';
 mkdirSync(join(APP, 'exemples'), { recursive: true });
 const target = join(APP, 'exemples', 'reponses_exemple.csv');

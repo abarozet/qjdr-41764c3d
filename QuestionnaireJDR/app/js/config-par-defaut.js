@@ -6,14 +6,14 @@
  * Regenerate after editing QuestionnaireJDR/configuration/*.yaml with:
  *     node dev/tools/build_default_config.mjs
  *
- * Generated on 2026-11-11T13:22:07.428Z.
+ * Generated on 2026-11-15T18:47:11.262Z.
  */
 (function (root) {
   'use strict';
   root.QJ = root.QJ || {};
   root.QJ.DEFAULT_CONFIG = {
     "titre": "Questionnaire sur les profils-types de joueurs",
-    "colonne_identifiant": "",
+    "colonne_identifiant": "Quel est votre pseudo ? (Que je puisse vous envoyer votre résultat).",
     "colonne_horodatage": "Horodateur",
     "attentes": [
       {

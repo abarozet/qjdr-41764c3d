@@ -38,15 +38,15 @@ test('parcours complet : exemple, rapports, exports, configuration', async ({ pa
   await page.locator('.tab[data-tab=individuels]').click();
   const frame = page.frameLocator('[data-testid=frame-individuel]');
   await expect(frame.locator('h1')).toContainText('Votre profil');
-  await expect(frame.locator('.r-name')).toHaveText('Répondant 1');
+  await expect(frame.locator('.r-name')).toHaveText('Thorgal');
   await expect(frame.locator('svg.qj-radar')).toHaveCount(1);
   await expect(frame.locator('.badge').first()).toContainText(/Niveau \d+\/\d+/);
   await page.getByTestId('liste-repondants').locator('button').nth(2).click();
-  await expect(page.frameLocator('[data-testid=frame-individuel]').locator('.r-name')).toHaveText('Répondant 3');
+  await expect(page.frameLocator('[data-testid=frame-individuel]').locator('.r-name')).toHaveText('Dame Ysolde');
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.join(SHOTS, '03-rapport-individuel.png') });
   const one = await download(page, () => page.getByTestId('btn-export-un').click());
-  expect(one.name).toBe('Rapport - Répondant 3.html');
+  expect(one.name).toBe('Rapport - Dame Ysolde.html');
   expect(one.buf.toString()).toContain('<svg');
   const zipDl = await download(page, () => page.getByTestId('btn-export-zip').click());
   expect(zipDl.name).toBe('Rapports individuels.zip');
@@ -164,7 +164,9 @@ test('colonne Pseudo : suggestion « colonne identifiant » en un clic', async (
   await page.goto(URL);
   const example = fs.readFileSync(path.join(APP_DIR, 'exemples', 'reponses_exemple.csv'), 'utf8').replace(/^﻿/, '');
   const lines = example.split(/\r?\n/).filter(Boolean);
-  const withPseudo = lines.map((l, i) => l.replace(/^("[^"]*"|[^,]*),/, (m, ts) => ts + ',' + (i === 0 ? '"Pseudo"' : '"Joueur' + i + '"') + ',')).join('\r\n');
+  // the example already has the form's pseudo column (2nd): rename its header to a plain "Pseudo"
+  // so that it is no longer the configured identifier column and the app has to suggest it
+  const withPseudo = [lines[0].replace(/^("[^"]*"),("[^"]*")/, '$1,"Pseudo"'), ...lines.slice(1)].join('\r\n');
   await page.getByTestId('input-csv').setInputFiles({ name: 'avec-pseudo.csv', mimeType: 'text/csv', buffer: Buffer.from(withPseudo, 'utf8') });
   await expect(page.getByTestId('nb-repondants')).toHaveText('30');
   const warnings = page.getByTestId('data-warnings');
@@ -173,6 +175,6 @@ test('colonne Pseudo : suggestion « colonne identifiant » en un clic', async (
   await page.getByTestId('btn-set-identifiant').click();
   await expect(warnings).not.toContainText('ressemble à un nom de joueur');
   await page.locator('.tab[data-tab=individuels]').click();
-  await expect(page.getByTestId('liste-repondants')).toContainText('Joueur1');
+  await expect(page.getByTestId('liste-repondants')).toContainText('Thorgal');
   expect(errors).toEqual([]);
 });

@@ -26,7 +26,7 @@ titre: "Questionnaire sur les profils-types de joueurs"
 # Nom de la colonne du fichier CSV qui contient le nom ou le pseudo du
 # joueur. Laisser vide ("") s'il n'y en a pas : les joueurs seront alors
 # appelés « Répondant 1 », « Répondant 2 », etc.
-colonne_identifiant: ""
+colonne_identifiant: "Quel est votre pseudo ? (Que je puisse vous envoyer votre résultat)."
 
 # Nom de la colonne contenant la date de réponse (ajoutée par Google Forms).
 colonne_horodatage: "Horodateur"
