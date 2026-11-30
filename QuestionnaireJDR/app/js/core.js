@@ -257,7 +257,11 @@
       d = +m[1]; mo = +m[2]; y = +m[3];
       if (y < 100) y += 2000;
     }
-    if (m[4] !== undefined) { h = +m[4]; mi = +m[5]; sec = m[6] !== undefined ? +m[6] : 0; }
+    if (m[4] !== undefined) {
+      h = +m[4]; mi = +m[5]; sec = m[6] !== undefined ? +m[6] : 0;
+      var ampm = s.slice(m[0].length).match(/^\s*([ap])\.?\s?m\.?(?![a-z])/i);
+      if (ampm && h >= 1 && h <= 12) h = (h % 12) + (ampm[1].toLowerCase() === 'p' ? 12 : 0);
+    }
     if (mo < 1 || mo > 12 || d < 1 || d > 31) return { raw: s, key: s, label: s };
     var p = function (x) { return (x < 10 ? '0' : '') + x; };
     return {
@@ -329,6 +333,16 @@
    * (pseudo, name, e-mail...): either its header is in a small FR/EN list, or
    * its (short) values are almost all distinct and match no configured answer.
    */
+  /**
+   * Extra columns written by Google Forms when the form is a quiz: "Score total"
+   * and, for every question, "<question> [Score]" and "<question> [Commentaires]"
+   * (English: "Total score", "[Score]", "[Feedback]"). They carry no answer.
+   */
+  var QUIZ_COLUMN = /(?:\[\s*(?:score|points?|commentaires?|feedback)\s*\]\s*$|^(?:score total|total score|score)$)/i;
+  function isQuizColumn(header) {
+    return QUIZ_COLUMN.test(String(header === undefined || header === null ? '' : header).trim());
+  }
+
   function looksLikeIdentifier(header, values, answerMatch) {
     var key = looseKey(header);
     if (IDENTIFIER_HEADERS.test(key) || IDENTIFIER_WORDS.test(key)) return true;
@@ -354,7 +368,7 @@
    *   respondents: [{ index, name, timestamp, answers: { qid: answerIndex|null }, unanswered, unknown }],
    *   columns: { timestamp, identifier, questions: { qid: colIndex } },
    *   warnings: [{ level: 'erreur'|'attention'|'info', message, details? }],
-   *   unmatchedColumns: [header], identifierColumns: [header] (subset of unmatchedColumns that look like a player name), missingQuestions: [qid], unmatchedValues: [{ qid, value, count }]
+   *   unmatchedColumns: [header], identifierColumns: [header] (subset of unmatchedColumns that look like a player name), quizColumns: [header] (Google Forms quiz "[Score]"/"[Commentaires]"/"Score total", ignored), missingQuestions: [qid], unmatchedValues: [{ qid, value, count }]
    * }
    */
   function matchTable(config, table) {
@@ -366,6 +380,7 @@
     var columns = { timestamp: -1, identifier: -1, questions: {} };
     var unmatchedColumns = [];
     var duplicateColumns = [];
+    var quizColumns = [];
 
     headers.forEach(function (h, col) {
       var n = normalize(h);
@@ -381,6 +396,7 @@
         return;
       }
       if (String(h).trim() === '') return;
+      if (isQuizColumn(h)) { quizColumns.push(h); return; }
       unmatchedColumns.push(h);
     });
 
@@ -407,6 +423,9 @@
         warnings.push({ level: 'attention', kind: 'colonne', message: 'Colonne non reconnue (ignorée) : « ' + h + ' »' });
       }
     });
+    if (quizColumns.length) {
+      warnings.push({ level: 'info', kind: 'quiz', message: 'Formulaire en mode quiz : ' + quizColumns.length + ' colonnes de score et de commentaires ajoutées par Google Forms sont ignorées (c’est normal).' });
+    }
     duplicateColumns.forEach(function (h) {
       warnings.push({ level: 'attention', message: 'Question présente plusieurs fois dans le fichier (seule la première colonne est utilisée) : « ' + h + ' »' });
     });
@@ -486,6 +505,7 @@
       warnings: warnings,
       unmatchedColumns: unmatchedColumns,
       identifierColumns: identifierColumns,
+      quizColumns: quizColumns,
       missingQuestions: missingQuestions,
       unmatchedValues: unmatchedValues
     };
@@ -948,6 +968,7 @@
     normalize: normalize,
     looseKey: looseKey,
     makeMatcher: makeMatcher,
+    isQuizColumn: isQuizColumn,
     stripNumbering: stripNumbering,
     decodeBytes: decodeBytes,
     detectDelimiter: detectDelimiter,

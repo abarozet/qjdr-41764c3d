@@ -106,3 +106,22 @@ test('a pseudo question added as a question without answers is offered as the id
   assert.equal(r2.respondents[0].name, 'Thorgal');
   assert.equal(r2.warnings.filter((w) => w.kind === 'identifiant').length, 0);
 });
+
+test('Google Forms quiz-mode columns ("[Score]", "[Commentaires]", "Score total") are ignored quietly', () => {
+  for (const h of ['Score total', 'Total score', '1. Question l’une ? [Score]', 'Pseudo [Commentaires]', 'Q [Feedback]']) assert.ok(core.isQuizColumn(h), h);
+  for (const h of ['Question l’une ?', 'Quel est votre score préféré ?', 'Pseudo']) assert.ok(!core.isQuizColumn(h), h);
+  const cfg = miniConfig();
+  const pseudo = 'Quel est votre pseudo ?';
+  cfg.colonne_identifiant = pseudo;
+  const headers = ['Horodateur', 'Score total', pseudo, pseudo + ' [Score]', pseudo + ' [Commentaires]',
+    '1. Question l’une ?', '1. Question l’une ? [Score]', '1. Question l’une ? [Commentaires]'];
+  const r = core.matchTable(cfg, { headers, rows: [['2026/11/04 9:35:32 PM UTC+1', '0.00 / 0', 'Thorgal', '', '', 'Réponse un', '-- / 0', '']] });
+  assert.equal(r.quizColumns.length, 5);
+  assert.deepEqual(r.unmatchedColumns, []);
+  assert.deepEqual(r.identifierColumns, []); // no "use as identifier" button on "pseudo [Score]"
+  assert.equal(r.respondents[0].name, 'Thorgal');
+  assert.equal(r.respondents[0].answers.q1, 0);
+  assert.deepEqual(r.warnings.filter((w) => w.level !== 'info' && w.kind !== 'question').map((w) => w.message), []);
+  assert.equal(r.warnings.filter((w) => w.kind === 'quiz').length, 1);
+  assert.deepEqual(core.proposeFromTable(cfg, { headers, rows: [] }).newQuestions, []);
+});

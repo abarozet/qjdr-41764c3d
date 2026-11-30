@@ -119,7 +119,8 @@
     var box = h('div', { class: 'card' }, h('h2', null, 'Vérification du fichier'));
     var msgs = h('div', { class: 'msgs', 'data-testid': 'data-warnings' });
     var warnings = a ? a.warnings : [];
-    if (!warnings.length) {
+    // information-only messages (quiz columns, skipped questions) do not spoil the "all good" verdict
+    if (!warnings.some(function (w) { return w.level !== 'info'; })) {
       msgs.appendChild(util.msg('ok', 'Tout est en ordre : toutes les colonnes et toutes les réponses correspondent à la configuration.'));
     }
     var order = { erreur: 0, attention: 1, info: 2 };

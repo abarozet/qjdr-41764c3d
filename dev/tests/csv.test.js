@@ -59,3 +59,12 @@ test('timestamps: Google FR, French order, unknown', () => {
   assert.equal(core.parseTimestamp('hier').label, 'hier');
   assert.equal(core.parseTimestamp(''), null);
 });
+
+test('parseTimestamp reads the 12-hour clock Google Forms now writes ("9:35:32 PM UTC+1")', () => {
+  assert.equal(core.parseTimestamp('2026/11/04 9:35:32 PM UTC+1').label, '04/11/2026 21h35');
+  assert.equal(core.parseTimestamp('2026/11/03 10:15:48 AM UTC+1').label, '03/11/2026 10h15');
+  assert.equal(core.parseTimestamp('2026/11/04 12:54:38 PM UTC+1').label, '04/11/2026 12h54');
+  assert.equal(core.parseTimestamp('2026/11/05 12:05:00 AM UTC+1').label, '05/11/2026 00h05');
+  assert.equal(core.parseTimestamp('2026/11/05 12:05:00 a.m.').label, '05/11/2026 00h05');
+  assert.equal(core.parseTimestamp('2026/11/03 21:14:05 UTC+1').label, '03/11/2026 21h14'); // 24-hour clock unchanged
+});

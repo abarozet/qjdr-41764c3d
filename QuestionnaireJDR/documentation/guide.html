@@ -273,8 +273,8 @@
   <div class="box info"><b class="t">L’application se souvient</b><p>Le fichier chargé et la configuration en cours sont mémorisés par le navigateur, sur cet appareil (tablette ou ordinateur). Si vous fermez l’application et la rouvrez, vous retrouvez tout. Un fichier très volumineux peut ne pas être mémorisé : un message vous prévient alors qu’il faudra le recharger la prochaine fois.</p></div>
 
   <h3>Lire la « Vérification du fichier »</h3>
-  <p>Sous le résumé, l’application compare le fichier à la configuration (les questions et réponses qu’elle connaît). Quand tout correspond, un message vert « Tout est en ordre » s’affiche. Avec le fichier d’exemple, il n’y a qu’une simple information, parce qu’un répondant a laissé une question vide :</p>
-  <figure><img src="images/04-donnees-verification-ok.png" alt="Encadré Vérification du fichier avec une seule information : 1 répondant(s) ont au moins une question sans réponse (comptée 0 point)"></figure>
+  <p>Sous le résumé, l’application compare le fichier à la configuration (les questions et réponses qu’elle connaît). Quand tout correspond, un message vert « Tout est en ordre » s’affiche, parfois accompagné de simples informations (en violet) qui ne demandent rien. Avec le fichier d’exemple, une information signale qu’un répondant a laissé une question vide :</p>
+  <figure><img src="images/04-donnees-verification-ok.png" alt="Encadré Vérification du fichier : message vert « Tout est en ordre » et une information : 1 répondant(s) ont au moins une question sans réponse (comptée 0 point)"></figure>
   <p>Quand quelque chose ne correspond pas, des avertissements orange apparaissent. Voici ce qu’ils veulent dire et ce qu’il faut faire.</p>
   <figure><img src="images/05-donnees-avertissements.png" alt="Quatre avertissements : colonne d’identifiant configurée introuvable, colonne « Pseudo » reconnue comme un nom de joueur (avec le bouton Utiliser comme colonne identifiant), colonne non reconnue « Quel est votre jeu préféré ? », réponse non reconnue à la question 1 ; et une information sur les répondants ayant une question sans réponse"><figcaption>Exemple d’avertissements avec un fichier qui contient une colonne « Pseudo » (au lieu de la question du pseudo prévue dans la configuration), une colonne inconnue et une réponse inconnue.</figcaption></figure>
 
@@ -294,6 +294,8 @@
       <td>Vous avez indiqué un nom de colonne pour le pseudo (dans <span class="ui">Général</span>) mais le fichier ne la contient pas. Les joueurs s’appelleront « Répondant 1 », « Répondant 2 »… Vérifiez l’orthographe exacte du titre de la colonne.</td></tr>
     <tr><td><b>Question présente plusieurs fois dans le fichier</b></td>
       <td>Deux colonnes du fichier ont le même intitulé. Seule la première est utilisée.</td></tr>
+    <tr><td><b>Formulaire en mode quiz : N colonnes de score et de commentaires… sont ignorées</b> (information)</td>
+      <td>Votre formulaire Google est réglé en « quiz » : Google ajoute alors au fichier une colonne « Score total » et, pour chaque question, des colonnes « [Score] » et « [Commentaires] ». L’application n’en a pas besoin et les ignore. Rien à faire.</td></tr>
     <tr><td><b>N répondant(s) ont au moins une question sans réponse</b> (information)</td>
       <td>Simple information : une question laissée vide, ou non reconnue, vaut 0 point. Le rapport de ces joueurs le mentionne.</td></tr>
   </table>
