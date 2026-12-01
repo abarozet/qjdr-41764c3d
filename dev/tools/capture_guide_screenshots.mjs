@@ -305,6 +305,30 @@ async function main() {
   await shot('25-propositions.png', page.locator('.modal'));
   await page.locator('.modal .btn', { hasText: 'Annuler' }).click();
 
+  // --- 11b. « Nouvelle configuration par défaut disponible » : a configuration
+  // loaded from files that is based on an older default (as after an update)
+  {
+    const p2 = await context.newPage();
+    p2.on('pageerror', (e) => errors.push(e.message));
+    await p2.goto(URL);
+    await p2.evaluate(() => {
+      const key = 'questionnaireJDR.config.v1';
+      const saved = JSON.parse(localStorage.getItem(key));
+      saved.config = JSON.parse(JSON.stringify(window.QJ.DEFAULT_CONFIG));
+      saved.config.questions[0].reponses[0].poids = { strategie: 1 }; // differs from the new default
+      saved.meta = { source: 'fichiers', dirty: false, label: 'configuration.zip', when: '', baseDefault: 'ancienne' };
+      localStorage.setItem(key, JSON.stringify(saved));
+      window.QJ.store.state.config = saved.config; // persisted again on unload
+      window.QJ.store.state.meta = saved.meta;
+    });
+    await p2.reload();
+    await p2.waitForSelector('[data-testid=new-default-banner]');
+    await p2.mouse.move(0, 0);
+    await p2.locator('#config-banner').screenshot({ path: join(OUT, '48-nouvelle-config.png') });
+    console.log('  48-nouvelle-config.png');
+    await p2.close();
+  }
+
   // --- 12. Aide
   await tab('aide');
   await page.waitForFunction(() => !document.querySelector('#panel-aide')?.textContent.includes('Chargement du guide'), null, { timeout: 5000 });

@@ -629,6 +629,23 @@ and exports so a pending recompute never leaks into an export. Events:
 Guards in `ui-config`: `guardDirty` asks before replacing a modified
 configuration; `guardErrors` asks before saving a configuration with errors.
 
+### Shipping a new default configuration
+
+A modified or loaded configuration lives in localStorage and is never replaced
+silently, so a new embedded default does not reach users who edited theirs.
+To bridge that, `meta.baseDefault` stores the version of the embedded default
+(`store.defaultVersion()`: djb2 hash of the key-sorted JSON of
+`QJ.DEFAULT_CONFIG`) that was current when the configuration was set, loaded,
+reset, or when the user declined the offer. `store.newDefaultAvailable()` is
+true when that version differs from the current one **and** the active
+configuration differs from the default; `main.js` then shows the notice
+« Nouvelle configuration par défaut disponible » under the banner with three
+buttons: use it (confirmation, then `setConfig(default)`), download the current
+configuration (`ma-configuration.zip`), keep mine (`acknowledgeDefault()`).
+States saved before this feature have no `baseDefault` and get the offer once.
+Editing on top of the current default never triggers it. Covered by the e2e
+test « nouvelle configuration par défaut » in `app.spec.js`.
+
 ---
 
 ## 11. Testing strategy and how to add tests

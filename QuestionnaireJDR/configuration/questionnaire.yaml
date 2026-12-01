@@ -127,16 +127,16 @@ questions:
         poids: { hasard: 2 }
 
   - id: q08
-    texte: "Le wargame, pour vous, c’est..."
+    texte: "Le wargame, pour vous, c’est avant tout..."
     reponses:
-      - texte: "Une manière de vous mesurer à d’autres."
-        poids: { competition: 2 }
-      - texte: "Avant tout un jeu de dé."
-        poids: { hasard: 2 }
       - texte: "Un bon moment entre potes."
         poids: { convivialite: 2 }
+      - texte: "Avant tout un jeu de dé."
+        poids: { hasard: 2 }
       - texte: "Une manière de se raconter des histoires."
         poids: { narration: 2 }
+      - texte: "Une manière de vous mesurer à d’autres."
+        poids: { competition: 2 }
 
   - id: q09
     texte: "Un nouveau joueur n’arrête pas de vous provoquer en affirmant qu’il est meilleur que vous."
@@ -151,16 +151,16 @@ questions:
         poids: { convivialite: 1, narration: 1 }
 
   - id: q10
-    texte: "Pour vous le but du jeu, c’est..."
+    texte: "Pour vous le but du jeu, c’est avant tout..."
     reponses:
-      - texte: "De gagner."
-        poids: { competition: 2 }
-      - texte: "De se marrer."
-        poids: { convivialite: 2, hasard: 1 }
       - texte: "D’avoir l’impression de vivre une vraie bataille."
         poids: { immersion: 2 }
+      - texte: "De se marrer."
+        poids: { convivialite: 2 }
       - texte: "Etablir une stratégie et réussir de super coups."
         poids: { strategie: 2 }
+      - texte: "De gagner."
+        poids: { competition: 2 }
 
   - id: q11
     texte: "Pour vous les dés, c’est surtout..."

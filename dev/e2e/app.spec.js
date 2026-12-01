@@ -178,3 +178,57 @@ test('colonne Pseudo : suggestion « colonne identifiant » en un clic', async (
   await expect(page.getByTestId('liste-repondants')).toContainText('Thorgal');
   expect(errors).toEqual([]);
 });
+
+test('nouvelle configuration par défaut : proposée, gardée ou appliquée', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  // a configuration saved before an update: edited, based on an older default (or on none, as on old installs)
+  const seed = async (meta) => {
+    await page.goto(URL);
+    await page.evaluate((m) => {
+      const key = 'questionnaireJDR.config.v1';
+      const saved = JSON.parse(localStorage.getItem(key));
+      saved.config = JSON.parse(JSON.stringify(window.QJ.DEFAULT_CONFIG));
+      saved.config.questions[0].reponses[0].poids = { strategie: 1 };
+      saved.meta = m;
+      localStorage.setItem(key, JSON.stringify(saved));
+      // the app saves its in-memory state when the page unloads: keep it identical
+      window.QJ.store.state.config = saved.config;
+      window.QJ.store.state.meta = m;
+    }, meta);
+    await page.reload();
+  };
+  const notice = page.getByTestId('new-default-banner');
+
+  // fresh default: no notice
+  await page.goto(URL);
+  await expect(page.getByTestId('config-banner')).toBeVisible();
+  await expect(notice).toHaveCount(0);
+
+  // old install without version information → offered; « Garder » hides it for good (until the next default)
+  await seed({ source: 'fichiers', dirty: false, label: 'configuration.zip', when: '' });
+  await expect(notice).toBeVisible();
+  await expect(notice).toContainText('Nouvelle configuration par défaut disponible');
+  await page.getByTestId('btn-keep-config').click();
+  await expect(notice).toHaveCount(0);
+  await page.reload();
+  await expect(notice).toHaveCount(0);
+  expect(await page.evaluate(() => window.QJ.store.state.config.questions[0].reponses[0].poids)).toEqual({ strategie: 1 });
+
+  // older base version → offered; « Utiliser » (after confirmation) applies the new default
+  await seed({ source: 'fichiers', dirty: true, label: 'configuration.zip', when: '', baseDefault: 'ancienne' });
+  await expect(notice).toBeVisible();
+  const dl = await download(page, () => page.getByTestId('btn-download-current-config').click());
+  expect(dl.name).toBe('ma-configuration.zip');
+  await page.getByTestId('btn-use-new-default').click();
+  await page.locator('.modal .btn.primary').click();
+  await expect(notice).toHaveCount(0);
+  await expect(page.getByTestId('config-banner')).toHaveAttribute('data-state', 'defaut');
+  const same = await page.evaluate(() => JSON.stringify(window.QJ.store.state.config) === JSON.stringify(window.QJ.DEFAULT_CONFIG));
+  expect(same).toBe(true);
+
+  // an edit made on top of the current default never triggers the notice
+  await seed({ source: 'defaut', dirty: true, label: '', when: '', baseDefault: await page.evaluate(() => window.QJ.store.defaultVersion()) });
+  await expect(notice).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

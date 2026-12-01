@@ -70,6 +70,7 @@
     var el = document.getElementById('config-banner');
     QJ.util.clear(el);
     el.appendChild(box);
+    if (store.newDefaultAvailable()) el.appendChild(newDefaultNotice());
 
     var cc = document.getElementById('count-config');
     cc.hidden = !errs;
@@ -81,6 +82,35 @@
     cr.textContent = String(n);
     document.getElementById('app-subtitle').textContent = store.state.config.titre || 'Profils de joueurs';
     setConfetti(store.state.config.attentes || []);
+  }
+
+  /** Offer to switch to a newer embedded default configuration. */
+  function newDefaultNotice() {
+    var util = QJ.util;
+    return h('div', { class: 'new-default', role: 'status', 'data-testid': 'new-default-banner' },
+      h('div', { class: 'nd-text' },
+        h('b', null, 'Nouvelle configuration par défaut disponible'),
+        h('span', null, 'La mise à jour de l’application apporte une configuration par défaut plus récente (questions, points ou textes). Votre configuration actuelle est différente : vous pouvez passer à la nouvelle en un clic.')),
+      h('div', { class: 'nd-actions' },
+        h('button', { class: 'btn small primary', type: 'button', 'data-testid': 'btn-use-new-default', onclick: function () {
+          util.confirm('Utiliser la nouvelle configuration par défaut ?',
+            'Elle va remplacer votre configuration actuelle. Si vous avez fait vos propres modifications et voulez les garder, téléchargez d’abord votre configuration actuelle.',
+            'Utiliser la nouvelle configuration', function () {
+              store.setConfig(store.defaultConfig(), { source: 'defaut', label: '' });
+              if (QJ.uiConfig.render) QJ.uiConfig.render();
+              util.toast('Nouvelle configuration par défaut appliquée.');
+            });
+        } }, 'Utiliser la nouvelle configuration'),
+        h('button', { class: 'btn small', type: 'button', 'data-testid': 'btn-download-current-config', onclick: function () {
+          QJ.files.configZipBlob(store.state.config).then(function (blob) {
+            util.downloadBlob(blob, 'ma-configuration.zip');
+            util.toast('Votre configuration actuelle est téléchargée (« ma-configuration.zip »).');
+          });
+        } }, 'Télécharger ma configuration actuelle'),
+        h('button', { class: 'btn small', type: 'button', 'data-testid': 'btn-keep-config', onclick: function () {
+          store.acknowledgeDefault();
+          util.toast('Vous gardez votre configuration.');
+        } }, 'Garder ma configuration')));
   }
 
   function start() {

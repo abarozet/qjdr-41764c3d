@@ -132,6 +132,16 @@ a { color: var(--brand); }
 .config-banner .box.state-modifiee { border-color: #f3cf7a; background: #fffaf0; }
 .config-banner .box.state-modifiee::before { background: var(--c5); box-shadow: 0 0 0 4px #ffe9b8; }
 .config-banner .label { font-weight: 700; }
+/* "Nouvelle configuration par défaut disponible" (main.js newDefaultNotice) */
+.config-banner .new-default {
+  display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap;
+  margin-top: 10px; padding: 12px 16px; border-radius: var(--radius-s);
+  border: 2px solid var(--brand); background: var(--brand-soft); color: var(--ink);
+}
+.config-banner .new-default .nd-text { flex: 1 1 320px; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.config-banner .new-default .nd-text b { font-family: var(--display); font-size: 16px; color: var(--brand-deep); }
+.config-banner .new-default .nd-text span { color: var(--ink-2); }
+.config-banner .new-default .nd-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .config-banner .detail { color: var(--ink-2); }
 .config-banner .spacer { flex: 1; }
 .config-banner .valid { font-size: 13px; font-weight: 600; }

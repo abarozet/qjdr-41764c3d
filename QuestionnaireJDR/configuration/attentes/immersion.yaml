@@ -1,5 +1,5 @@
 # ==============================================================
-#  ATTENTE LUDIQUE : Immersion
+#  ATTENTE LUDIQUE : Simulation
 # ==============================================================
 #  Ce fichier décrit une attente ludique et les textes affichés dans
 #  les rapports des joueurs.
@@ -19,7 +19,7 @@
 # ==============================================================
 
 id: immersion
-nom: "Immersion"
+nom: "Simulation"
 couleur: "#009E73"
 titre: "Quel bâtisseur d'univers êtes-vous ?"
 description: >-

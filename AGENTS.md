@@ -61,7 +61,7 @@ Internal model: `{titre, colonne_identifiant, colonne_horodatage, attentes:[{id,
 - **CSV**: tolerant input — UTF-8 BOM, UTF-8 else windows-1252 fallback, delimiter auto-detect (`,` `;` tab; consistent field count wins), RFC-4180 quotes/newlines in quotes/CRLF, empty lines skipped, ZIP (first csv/xlsx inside) and .xlsx accepted; .xls/.ods rejected with a French message. Timestamps keep wall-clock (no TZ conversion). Output scores CSV: `;`, decimal comma, UTF-8 BOM, CRLF (Excel FR).
 - **YAML serializer** (`config-io.js`): output must (1) keep the French header comments of the three file kinds (`HEADER_QUESTIONNAIRE`, `HEADER_RAPPORT`, `headerAttente`) and the explanatory comments between fields; (2) round-trip exactly: `configFromYamlTexts(configToFiles(cfg))` deep-equals `cfg`. Long texts are emitted as folded `>-` blocks only if `roundTripsBlock` proves exact reload, else double-quoted JSON-style string. Header comments in `config-io.js` are what the GUI writes; the hand-written files in `configuration/` should mirror them. The hand-written files in `configuration/` are kept byte-identical to the serializer output (headers and line wrapping); `dev/tests/sync.test.js` enforces it and the round-trip test compares the whole header. When editing a header or a YAML by hand, re-serialize (`configIO.configToFiles(configFromPathMap(...).config)`) and copy the result, then rebuild.
 - Placeholders in report texts: `{joueur}`, `{nombre_attentes}`, `{questionnaire}` (`fillPlaceholders`; unknown ones are left as is). Documented in the `rapport.yaml` header.
-- Config source of truth at runtime: `store.state.config`; GUI edits mutate it in place then call `store.configChanged(structural)`. Unmodified default config is re-read from the embedded default on every start (so a newer embedded default wins); modified/loaded configs persist in localStorage.
+- Config source of truth at runtime: `store.state.config`; GUI edits mutate it in place then call `store.configChanged(structural)`. Unmodified default config is re-read from the embedded default on every start (so a newer embedded default wins); modified/loaded configs persist in localStorage. `meta.baseDefault` records the embedded default's version (`store.defaultVersion()`, djb2 hash of the canonical JSON of `QJ.DEFAULT_CONFIG`) current when the config was set/loaded/reset or the offer was declined; `store.newDefaultAvailable()` (base ≠ current version and config ≠ default) makes `main.js` show the « Nouvelle configuration par défaut disponible » notice (`data-testid=new-default-banner`: use / download current / keep). Saved states without `baseDefault` (installs older than this feature) count as based on an old default. Shipping a changed default config is therefore how config updates reach the friend's tablet.
 
 ## Generated files — do not hand-edit
 | File | Generator | Rerun when |
@@ -80,8 +80,8 @@ Order after a config change: edit YAML -> `node dev/tools/build_default_config.m
 Setup once: `cd dev && npm install` (Playwright 1.49.1; e2e uses the system Google Chrome, `channel: 'chrome'`, headless).
 ```
 cd dev && npm test            # node --test tests/   -> 46 unit tests, ~0.2 s
-cd dev && npx playwright test # 20 e2e tests, ~15 s (npm run e2e is equivalent)
-cd dev && npm run e2e:desktop # only the file:// project (5 tests)
+cd dev && npx playwright test # 21 e2e tests, ~15 s (npm run e2e is equivalent)
+cd dev && npm run e2e:desktop # only the file:// project (6 tests)
 cd dev && npm run e2e:mobile  # only the http/Android projects (3 × 5 tests)
 cd dev && npm run serve       # http://localhost:4173/qjdr/ (tools/serve.mjs) to try the web version
 node dev/tools/build_pwa.mjs --check   # what CI runs before the unit tests

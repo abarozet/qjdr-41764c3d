@@ -1,5 +1,5 @@
 # ==============================================================
-#  ATTENTE LUDIQUE : Convivialité
+#  ATTENTE LUDIQUE : Social
 # ==============================================================
 #  Ce fichier décrit une attente ludique et les textes affichés dans
 #  les rapports des joueurs.
@@ -19,7 +19,7 @@
 # ==============================================================
 
 id: convivialite
-nom: "Convivialité"
+nom: "Social"
 couleur: "#E69F00"
 titre: "Quel joueur social êtes-vous ?"
 description: >-

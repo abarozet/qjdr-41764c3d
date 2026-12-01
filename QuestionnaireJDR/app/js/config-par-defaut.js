@@ -6,7 +6,7 @@
  * Regenerate after editing QuestionnaireJDR/configuration/*.yaml with:
  *     node dev/tools/build_default_config.mjs
  *
- * Generated on 2026-11-15T18:47:11.262Z.
+ * Generated on 2026-12-01T18:03:35.191Z.
  */
 (function (root) {
   'use strict';
@@ -105,7 +105,7 @@
       },
       {
         "id": "immersion",
-        "nom": "Immersion",
+        "nom": "Simulation",
         "couleur": "#009E73",
         "titre": "Quel bâtisseur d'univers êtes-vous ?",
         "description": "Cette attente mesure votre besoin de réalisme et de cohérence : respect du lore, règles qui simulent une vraie bataille, belles tables, vraies figurines et le sentiment de commander une armée plutôt que de déplacer des pions.",
@@ -134,7 +134,7 @@
       },
       {
         "id": "convivialite",
-        "nom": "Convivialité",
+        "nom": "Social",
         "couleur": "#E69F00",
         "titre": "Quel joueur social êtes-vous ?",
         "description": "Cette attente mesure l'importance que vous accordez au moment partagé : jouer entre potes, dans une bonne ambiance, sans se prendre trop au sérieux, et régler les petits désaccords d'un haussement d'épaules.",
@@ -409,12 +409,12 @@
       },
       {
         "id": "q08",
-        "texte": "Le wargame, pour vous, c’est...",
+        "texte": "Le wargame, pour vous, c’est avant tout...",
         "reponses": [
           {
-            "texte": "Une manière de vous mesurer à d’autres.",
+            "texte": "Un bon moment entre potes.",
             "poids": {
-              "competition": 2
+              "convivialite": 2
             }
           },
           {
@@ -424,15 +424,15 @@
             }
           },
           {
-            "texte": "Un bon moment entre potes.",
-            "poids": {
-              "convivialite": 2
-            }
-          },
-          {
             "texte": "Une manière de se raconter des histoires.",
             "poids": {
               "narration": 2
+            }
+          },
+          {
+            "texte": "Une manière de vous mesurer à d’autres.",
+            "poids": {
+              "competition": 2
             }
           }
         ]
@@ -471,21 +471,8 @@
       },
       {
         "id": "q10",
-        "texte": "Pour vous le but du jeu, c’est...",
+        "texte": "Pour vous le but du jeu, c’est avant tout...",
         "reponses": [
-          {
-            "texte": "De gagner.",
-            "poids": {
-              "competition": 2
-            }
-          },
-          {
-            "texte": "De se marrer.",
-            "poids": {
-              "convivialite": 2,
-              "hasard": 1
-            }
-          },
           {
             "texte": "D’avoir l’impression de vivre une vraie bataille.",
             "poids": {
@@ -493,9 +480,21 @@
             }
           },
           {
+            "texte": "De se marrer.",
+            "poids": {
+              "convivialite": 2
+            }
+          },
+          {
             "texte": "Etablir une stratégie et réussir de super coups.",
             "poids": {
               "strategie": 2
+            }
+          },
+          {
+            "texte": "De gagner.",
+            "poids": {
+              "competition": 2
             }
           }
         ]

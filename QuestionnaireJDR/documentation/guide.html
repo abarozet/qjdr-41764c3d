@@ -322,7 +322,7 @@
   </div>
 
   <h3>Ce que contient un rapport</h3>
-  <figure><img src="images/08b-individuel-haut.png" alt="Haut d’un rapport : graphique radar à six axes et encart « Votre attente principale : Convivialité, L’animateur de soirées – 55 % »"><figcaption>Le radar et l’encart de l’attente principale.</figcaption></figure>
+  <figure><img src="images/08b-individuel-haut.png" alt="Haut d’un rapport : graphique radar à six axes et encart « Votre attente principale : Social, L’animateur de soirées – 55 % »"><figcaption>Le radar et l’encart de l’attente principale.</figcaption></figure>
   <ol>
     <li><b>L’en-tête</b>, comme une fiche de personnage : le titre du rapport, le nom (ou pseudo) du joueur en grand et la date de ses réponses ; puis <b>l’introduction</b> (titre et introduction modifiables dans <span class="tab">Configuration</span> → <span class="ui">Textes des rapports</span>).</li>
     <li><b>Le graphique radar</b> : un axe par attente ludique, avec le score du joueur en %. Plus la forme s’étire vers un axe, plus cette attente est forte chez lui.</li>
@@ -409,8 +409,8 @@
     <div>
       <p>Une <b>corrélation</b> dit si deux attentes « vont ensemble » chez vos joueurs. Chaque case contient un nombre entre −1 et +1 :</p>
       <ul>
-        <li><b>Proche de +1</b> (case rouge) : les joueurs forts sur l’une sont en général forts sur l’autre. Sur l’image, Convivialité et Hasard (+0,34) : ceux qui aiment l’ambiance détendue acceptent aussi plus volontiers le hasard.</li>
-        <li><b>Proche de −1</b> (case bleue) : quand l’une est forte, l’autre est faible. Ici Compétition et Convivialité (−0,52) : les compétiteurs sont rarement les plus « conviviaux », et inversement.</li>
+        <li><b>Proche de +1</b> (case rouge) : les joueurs forts sur l’une sont en général forts sur l’autre. Sur l’image, Social et Hasard (+0,30) : ceux qui aiment l’ambiance détendue acceptent aussi plus volontiers le hasard.</li>
+        <li><b>Proche de −1</b> (case bleue) : quand l’une est forte, l’autre est faible. Ici Compétition et Social (−0,56) : les compétiteurs sont rarement les plus « sociaux », et inversement.</li>
         <li><b>Proche de 0</b> (case claire) : pas de lien particulier.</li>
       </ul>
       <p>La diagonale vaut toujours 1 (une attente comparée à elle-même).</p>
@@ -458,7 +458,7 @@
   <h3>2. Le maximum possible</h3>
   <p>Pour chaque question, on retient la <b>meilleure</b> réponse possible pour l’attente (celle qui donne le plus de points). Le maximum de l’attente est la somme de ces meilleures réponses sur toutes les questions. Avec nos trois questions : Q1 → 1 point au mieux, Q2 → 2, Q3 → 2, soit un maximum de <b>5 points</b> pour Compétition.</p>
   <p>Dans l’application, la ligne « maximum de la question » apparaît sous chaque tableau de points, et le tableau <b>Points maximum possibles</b> en haut de <span class="ui">Questions et poids</span> donne le total pour chaque attente :</p>
-  <figure><img src="images/19-config-max.png" alt="Tableau Points maximum possibles : Compétition 51, Stratégie 45, Narration 41, Immersion 40, Convivialité 38, Hasard 39"><figcaption>Avec les 32 questions de la configuration livrée, le maximum pour Compétition est de 51 points.</figcaption></figure>
+  <figure><img src="images/19-config-max.png" alt="Tableau Points maximum possibles : Compétition 51, Stratégie 45, Narration 41, Simulation 40, Social 38, Hasard 38"><figcaption>Avec les 32 questions de la configuration livrée, le maximum pour Compétition est de 51 points.</figcaption></figure>
 
   <h3>3. Le score d’un joueur</h3>
   <p>Imaginons un joueur qui répond : Q1 « un layout proposé par le jeu » (1 point), Q2 « c’est un bon pote » (0 point), Q3 « vous allez voir dans les règles » (2 points).</p>
@@ -854,6 +854,14 @@
   <p>Quand une nouvelle version est publiée, vous n’avez rien à réinstaller. À l’ouverture suivante (avec une connexion), l’application la télécharge discrètement, puis affiche en bas de l’écran :</p>
   <figure class="small"><img src="images/47-mise-a-jour.png" alt="Message « Nouvelle version disponible. » avec un bouton Recharger et une croix pour fermer"></figure>
   <p>Touchez <span class="ui p">Recharger</span> : la page se recharge avec la nouvelle version. Vos réponses chargées et votre configuration sont conservées. Si vous fermez le message avec la croix, la nouvelle version sera utilisée la prochaine fois que vous rouvrirez l’application.</p>
+  <h4 id="nouvelle-config">« Nouvelle configuration par défaut disponible »</h4>
+  <p>Une mise à jour peut aussi apporter une <b>nouvelle configuration par défaut</b> (par exemple des questions reformulées pour suivre le formulaire Google). Si vous n’aviez jamais modifié la configuration, elle est remplacée automatiquement. Si vous l’aviez modifiée ou chargée depuis un fichier, l’application ne touche à rien et affiche un encadré violet sous le bandeau « Configuration active », avec trois boutons :</p>
+  <figure><img src="images/48-nouvelle-config.png" alt="Encadré « Nouvelle configuration par défaut disponible » avec les boutons Utiliser la nouvelle configuration, Télécharger ma configuration actuelle et Garder ma configuration"></figure>
+  <ul>
+    <li><span class="ui p">Utiliser la nouvelle configuration</span> : remplace votre configuration par la nouvelle (après confirmation). C’est le bon choix si vous n’avez pas de modifications personnelles à garder.</li>
+    <li><span class="ui">Télécharger ma configuration actuelle</span> : enregistre d’abord une copie de votre configuration (« ma-configuration.zip »), pour pouvoir la recharger plus tard avec <span class="ui">Ouvrir des fichiers…</span>.</li>
+    <li><span class="ui">Garder ma configuration</span> : l’encadré disparaît, jusqu’à la prochaine nouvelle configuration par défaut.</li>
+  </ul>
 
   <h3 id="ordinateur">Sur un ordinateur : avec le lien</h3>
   <p>Sur un ordinateur, le plus simple est d’ouvrir <b>le même lien</b> dans Chrome ou Edge : tout fonctionne de la même façon, et Chrome/Edge proposent aussi <span class="ui">Installer l’application</span> (icône à droite de la barre d’adresse, ou menu <span class="ui">⋮</span> / <span class="ui">…</span>). Pour réinstaller, rouvrez le lien de la même manière.</p>
